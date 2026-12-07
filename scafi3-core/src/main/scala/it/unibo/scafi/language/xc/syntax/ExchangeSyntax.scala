@@ -41,4 +41,8 @@ trait ExchangeSyntax:
   def exchange[Format, Value: CodableFromTo[Format]](initial: SharedData[Value])(
       f: SharedData[Value] => ReturnSending[SharedData[Value]],
   ): SharedData[Value]
+
+  def scopedExchange[Format, Value: CodableFromTo[Format], ScopeFormat](initial: SharedData[Value])(
+      f: SharedData[Value] => ReturnSending[SharedData[Value]]
+  )(using Boolean)(using CodableFromTo[ScopeFormat][Boolean]): SharedData[Value]
 end ExchangeSyntax

@@ -44,4 +44,9 @@ object ExchangeCalculusLibrary:
   )(initial: language.SharedData[Value])(
       f: language.SharedData[Value] => ReturnSending[language.SharedData[Value]],
   ): language.SharedData[Value] = language.exchange(initial)(f)
+
+  def scopedExchange[Format, Value: CodableFromTo[Format], ScopeFormat](using language: AggregateFoundation & ExchangeSyntax)(
+      initial: language.SharedData[Value]
+  )(f: language.SharedData[Value] => ReturnSending[language.SharedData[Value]])(
+    using Boolean)(using CodableFromTo[ScopeFormat][Boolean]): language.SharedData[Value] = language.scopedExchange(initial)(f)
 end ExchangeCalculusLibrary

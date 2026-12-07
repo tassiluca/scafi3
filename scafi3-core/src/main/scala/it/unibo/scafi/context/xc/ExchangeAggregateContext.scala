@@ -36,6 +36,17 @@ trait ExchangeAggregateContext[ID](
       writeValue(send.default, send.alignedValues)
       ret
 
+  override protected def scopedXc[Format, Value: CodableFromTo[Format] as valueCodable, ScopeFormat](init: SharedData[Value])(
+      f: SharedData[Value] => (SharedData[Value], SharedData[Value])
+  )(using localScope: Boolean)(using CodableFromTo[ScopeFormat][Boolean]): SharedData[Value] =
+    alignmentScope("scopedXc"): () =>
+      val neighborsScope = neighborValues(localScope)
+      val messages = alignedMessages(using valueCodable).filter((id, _) => localScope == neighborsScope(id))
+      val field = Field(init(localId), messages.keySet, messages)
+      val (ret, send) = f(field)
+      writeValue(send.default, send.alignedValues)
+      ret
+
   override def align[T](token: String)(body: () => T): T = alignmentScope(token)(body)
 end ExchangeAggregateContext
 
