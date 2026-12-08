@@ -6,28 +6,24 @@ import it.unibo.scafi.alchemist.device.sensors.AlchemistEnvironmentVariables.get
 import it.unibo.scafi.language.AggregateFoundation
 import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.FieldBasedSharedData
-import it.unibo.scafi.language.xc.syntax.{ExchangeSyntax, ReturnSending}
+import it.unibo.scafi.language.xc.syntax.ExchangeSyntax
 import it.unibo.scafi.libraries.All
 import it.unibo.scafi.libraries.All.*
 import it.unibo.scafi.libraries.All.given
 import it.unibo.scafi.sensors.DistanceSensor
-import it.unibo.scafi.sensors.DistanceSensor.senseDistance
 import it.unibo.scafi.message.Codables.forInMemoryCommunications
+import it.unibo.scafi.language.xc.syntax.Domain.where
 
 object Gradient:
-  private type Lang = AggregateFoundation { type DeviceId = Int } & FieldBasedSharedData &
-    FieldCalculusSyntax & ExchangeSyntax & DistanceSensor[Double] &
-    AlchemistEnvironmentVariables
+  private type Lang = AggregateFoundation { type DeviceId = Int } & FieldBasedSharedData & FieldCalculusSyntax &
+    ExchangeSyntax & DistanceSensor[Double] & AlchemistEnvironmentVariables
 
-  def gradientWithObstacle(using lang: Lang): Double = {
+  def gradientWithObstacle(using lang: Lang): Double =
     val isNotObstacle = !sensor[Boolean]("obstacle")
-    gradient(where = isNotObstacle)
-  }
-
-  def gradient(using lang: Lang)(where: Boolean): Double =
-    evolve(Double.MaxValue): prev =>
-      mux(sensor[Boolean]("source"))(0.0):
-        scopedExchange(prev)(nvalues => returning(nvalues.withoutSelf.min + 1.0) send prev)(using where).onlySelf
+    where(isNotObstacle):
+      evolve(Double.MaxValue): prev =>
+        mux(sensor[Boolean]("source"))(0.0):
+          scopedExchange(prev)(nvalues => returning(nvalues.withoutSelf.min + 1.0) send prev).onlySelf
 
   @main
   def run(): Unit =

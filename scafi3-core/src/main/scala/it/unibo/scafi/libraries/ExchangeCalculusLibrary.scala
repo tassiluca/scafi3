@@ -1,7 +1,7 @@
 package it.unibo.scafi.libraries
 
 import it.unibo.scafi.language.AggregateFoundation
-import it.unibo.scafi.language.xc.syntax.{ ExchangeSyntax, ReturnSending }
+import it.unibo.scafi.language.xc.syntax.{Domain, ExchangeSyntax, ReturnSending}
 import it.unibo.scafi.message.CodableFromTo
 
 /**
@@ -45,8 +45,9 @@ object ExchangeCalculusLibrary:
       f: language.SharedData[Value] => ReturnSending[language.SharedData[Value]],
   ): language.SharedData[Value] = language.exchange(initial)(f)
 
-  def scopedExchange[Format, Value: CodableFromTo[Format], ScopeFormat](using language: AggregateFoundation & ExchangeSyntax)(
-      initial: language.SharedData[Value]
-  )(f: language.SharedData[Value] => ReturnSending[language.SharedData[Value]])(
-    using Boolean)(using CodableFromTo[ScopeFormat][Boolean]): language.SharedData[Value] = language.scopedExchange(initial)(f)
+  def scopedExchange[Format, Value: CodableFromTo[Format], ScopeFormat](using
+      language: AggregateFoundation & ExchangeSyntax,
+  )(initial: language.SharedData[Value])(f: language.SharedData[Value] => ReturnSending[language.SharedData[Value]])(
+    using Domain.Scope
+  ): language.SharedData[Value] = language.scopedExchange(initial)(f)
 end ExchangeCalculusLibrary

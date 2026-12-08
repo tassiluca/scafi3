@@ -121,4 +121,8 @@ object Codables:
   given forStringsInBinaryFormat: Codable[String, Array[Byte]] with
     def encode(msg: String): Array[Byte] = msg.getBytes(StandardCharsets.UTF_8)
     def decode(bytes: Array[Byte]): String = new String(bytes, StandardCharsets.UTF_8)
+
+  given forBooleansInBinaryFormat: Codable[Boolean, Array[Byte]] with
+    def encode(value: Boolean): Array[Byte] = Array(if value then 1.toByte else 0.toByte)
+    def decode(data: Array[Byte]): Boolean = data(0) != 0
 end Codables

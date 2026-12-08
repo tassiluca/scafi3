@@ -2,9 +2,9 @@ package it.unibo.scafi.language.xc
 
 import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.calculus.ExchangeCalculus
-import it.unibo.scafi.language.xc.syntax.{ ExchangeSyntax, ReturnSending }
+import it.unibo.scafi.language.xc.syntax.{Domain, ExchangeSyntax, ReturnSending}
 import it.unibo.scafi.language.xc.syntax.ReturnSending.returning
-import it.unibo.scafi.message.{ CodableFromTo, Codables }
+import it.unibo.scafi.message.{CodableFromTo, Codables}
 
 /**
  * Exchange language provides the syntax for the exchange calculus main construct: `exchange`, but also provides the
@@ -20,10 +20,10 @@ trait ExchangeLanguage extends ExchangeSyntax, FieldCalculusSyntax:
       f: SharedData[Value] => ReturnSending[SharedData[Value]],
   ): SharedData[Value] = xc(initial)(f.andThen(rs => (rs.returning, rs.sending)))
 
-  override def scopedExchange[Format, Value: CodableFromTo[Format], ScopeFormat](initial: SharedData[Value])(
-      f: SharedData[Value] => ReturnSending[SharedData[Value]]
-  )(using Boolean)(using CodableFromTo[ScopeFormat][Boolean]): SharedData[Value] =
-    scopedXc(initial)(f.andThen(rs => (rs.returning, rs.sending)))
+  override def scopedExchange[Format, Value: CodableFromTo[Format]](initial: SharedData[Value])(
+      f: SharedData[Value] => ReturnSending[SharedData[Value]],
+  )(using scope: Domain.Scope): SharedData[Value] =
+    scopedXc(scope.asBoolean)(initial)(f.andThen(rs => (rs.returning, rs.sending)))
 
   override def neighborValues[Format, Value: CodableFromTo[Format]](expr: Value): SharedData[Value] =
     exchange(expr)(nv => returning(nv) send expr)
