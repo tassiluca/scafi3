@@ -7,13 +7,13 @@ import it.unibo.scafi.language.AggregateFoundation
 import it.unibo.scafi.language.common.syntax.BranchingSyntax
 import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.FieldBasedSharedData
+import it.unibo.scafi.language.xc.syntax.Domain.partition
 import it.unibo.scafi.language.xc.syntax.ExchangeSyntax
 import it.unibo.scafi.libraries.All
 import it.unibo.scafi.libraries.All.*
 import it.unibo.scafi.libraries.All.given
-import it.unibo.scafi.sensors.DistanceSensor
 import it.unibo.scafi.message.Codables.forInMemoryCommunications
-import it.unibo.scafi.language.xc.syntax.Domain.*
+import it.unibo.scafi.sensors.DistanceSensor
 
 object Gradient:
   private type Lang = AggregateFoundation { type DeviceId = Int } & FieldBasedSharedData & FieldCalculusSyntax &
