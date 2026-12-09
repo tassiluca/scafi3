@@ -29,16 +29,28 @@ object Gradient:
           scopedExchange(prev)(n => returning(n.withoutSelf.min + 1.0) send prev).onlySelf
     }
 
-  // Equivalent formulation using branch:
-  //
-  //    branch(isNotObstacle) {
-  //      evolve(Double.MaxValue): prev =>
-  //        mux(sensor[Boolean]("source"))(0.0):
-  //          val nvalues = neighborValues(prev)
-  //          nvalues.withoutSelf.min + 1.0
-  //    } {
-  //      evolve(1)(prev => neighborValues(1).sum)
-  //    }
+    // this is just syntactic sugar over
+    // given s: Scope = isObstacle
+    //
+    // val neighborCounts = evolve(MaxValue)(prev => scopedExchange(1)(v => returning(v.sum) send 1)(using s).onlySelf)
+    //                                                                                              ^^^^^^^^^
+    // val gradient =
+    //   evolve(Double.MaxValue): prev =>
+    //     mux(sensor[Boolean]("source"))(0.0):
+    //       scopedExchange(prev)(n => returning(n.withoutSelf.min + 1.0) send prev)(using s).onlySelf
+    //                                                                              ^^^^^^^^^
+    // if s then neighborCounts else gradient
+
+    // Equivalent formulation using branch:
+    //
+    //    branch(isNotObstacle) {
+    //      evolve(Double.MaxValue): prev =>
+    //        mux(sensor[Boolean]("source"))(0.0):
+    //          val nvalues = neighborValues(prev)
+    //          nvalues.withoutSelf.min + 1.0
+    //    } {
+    //      evolve(1)(prev => neighborValues(1).sum)
+    //    }
 
   @main
   def run(): Unit =
