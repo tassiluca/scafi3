@@ -7,8 +7,8 @@ import it.unibo.scafi.language.AggregateFoundation
 import it.unibo.scafi.language.common.syntax.BranchingSyntax
 import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.FieldBasedSharedData
-import it.unibo.scafi.language.xc.syntax.Domain.{ Scope, partition }
-import it.unibo.scafi.language.xc.syntax.ExchangeSyntax
+import it.unibo.scafi.language.xc.syntax.Domain.{Scope, partition}
+import it.unibo.scafi.language.xc.syntax.{Domain, ExchangeSyntax}
 import it.unibo.scafi.libraries.All
 import it.unibo.scafi.libraries.All.*
 import it.unibo.scafi.libraries.All.given
@@ -22,6 +22,9 @@ object Gradient:
   def gradientWithObstacle(using Lang, Scope): Double =
     val isObstacle = sensor[Boolean]("obstacle")
     partition(isObstacle) { countNeighbors } { gradient }
+    // val neighbor = countNeighbors(using l, Domain.scope(isObstacle))
+    // val distance = gradient(using l, Domain.scope(isObstacle))
+    // if isObstacle then neighborsCount
 
   def countNeighbors(using Lang, Scope): Double =
     evolve(Double.MaxValue)(prev => scopedExchange(1)(v => returning(v.sum) send 1).onlySelf)

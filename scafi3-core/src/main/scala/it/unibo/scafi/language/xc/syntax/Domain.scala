@@ -4,16 +4,18 @@ object Domain:
 
   opaque type Scope = DomainScope
 
-  case class DomainScope(condition: Boolean, alignedDevices: Set[Int]) // todo: here Int for DeviceId
+  case class DomainScope(condition: List[Boolean])
 
-  def scope(cnd: Boolean, devices: Set[Int]): Scope = DomainScope(cnd, devices)
+  def scope(condition: Boolean): Scope = DomainScope(condition :: Nil)
+  def scope(conditions: List[Boolean]): Scope = DomainScope(conditions)
 
-//  def where[T](cond: Boolean)(body: Scope ?=> T): T = body(using cond)
+  // this should not exist, but added just for explaining...
+  extension (s: Scope) def +(cnd: Boolean): Scope = DomainScope(s.condition.appended(cnd))
 
   def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T)(using oldScope: Scope): T =
-    val newScope = scope(cond && oldScope.condition, oldScope.alignedDevices)
+    val newScope = scope(oldScope.condition.appended(cond))
     val thRes = th(using newScope)
     val elRes = el(using newScope)
     if cond then thRes else elRes
 
-  extension (scope: Scope) inline private[xc] def raw: (Boolean, Set[Int]) = (scope.condition, scope.alignedDevices)
+  extension (scope: Scope) inline private[xc] def raw: List[Boolean] = scope.condition

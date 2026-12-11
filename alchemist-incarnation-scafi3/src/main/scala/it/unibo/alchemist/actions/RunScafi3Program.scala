@@ -81,9 +81,6 @@ class RunScafi3Program[T, Position <: AlchemistPosition[Position]](
   private def runProgram(using context: AggregateContext { type DeviceId = Int }): T =
     method.getParameterCount match
       case 1 => method.invoke(module, context).asInstanceOf[T]
-      case _ =>
-        // Default scope: everyone is aligned, i.e., all the devices heard in this round (self included).
-        val scope = Domain.scope(true, context.neighbors.toSet)
-        method.invoke(module, context, scope).asInstanceOf[T]
+      case _ => method.invoke(module, context, Domain.scope(true)).asInstanceOf[T]
 
 end RunScafi3Program

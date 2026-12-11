@@ -38,6 +38,10 @@ trait AlignmentManager:
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   private var counter = 0
-  def currentCounter = counter
-  def advanceCounter = counter += 1
+
+  def nextCounter: Int =
+    val prev = counter
+    counter += 1
+    prev
+
 end AlignmentManager
