@@ -8,6 +8,7 @@ import it.unibo.alchemist.model.molecules.SimpleMolecule
 import it.unibo.alchemist.scafi.device.Scafi3Device
 import it.unibo.scafi.alchemist.device.context.AlchemistExchangeContext
 import it.unibo.scafi.context.AggregateContext
+import it.unibo.scafi.language.xc.syntax.Domain
 import it.unibo.scafi.runtime.ScafiEngine
 
 /**
@@ -60,7 +61,7 @@ class RunScafi3Program[T, Position <: AlchemistPosition[Position]](
 
   val localDevice: Scafi3Device[T, Position] = node.asProperty(classOf[Scafi3Device[T, Position]])
 
-  private val scafiProgram: ScafiEngine[Int, ? <: AggregateContext, Scafi3Device[T, Position], T] = ScafiEngine(
+  private val scafiProgram: ScafiEngine[Int, AlchemistExchangeContext[T, Position], Scafi3Device[T, Position], T] = ScafiEngine(
     localDevice,
     (net, state) => AlchemistExchangeContext[T, Position](node, environment, net.receive, state),
   )(runProgram)
@@ -77,7 +78,12 @@ class RunScafi3Program[T, Position <: AlchemistPosition[Position]](
     node.setConcentration(programIdentifier, result)
 
   @SuppressWarnings(Array("DisableSyntax.asInstanceOf"))
-  private def runProgram(using context: AggregateContext): T =
-    method.invoke(module, context).asInstanceOf[T]
+  private def runProgram(using context: AggregateContext { type DeviceId = Int }): T =
+    method.getParameterCount match
+      case 1 => method.invoke(module, context).asInstanceOf[T]
+      case _ =>
+        // Default scope: everyone is aligned, i.e., all the devices heard in this round (self included).
+        val scope = Domain.scope(true, context.neighbors.toSet)
+        method.invoke(module, context, scope).asInstanceOf[T]
 
 end RunScafi3Program

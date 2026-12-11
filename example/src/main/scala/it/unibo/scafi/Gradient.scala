@@ -7,7 +7,7 @@ import it.unibo.scafi.language.AggregateFoundation
 import it.unibo.scafi.language.common.syntax.BranchingSyntax
 import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.FieldBasedSharedData
-import it.unibo.scafi.language.xc.syntax.Domain.{Scope, partition}
+import it.unibo.scafi.language.xc.syntax.Domain.{ Scope, partition }
 import it.unibo.scafi.language.xc.syntax.ExchangeSyntax
 import it.unibo.scafi.libraries.All
 import it.unibo.scafi.libraries.All.*
@@ -19,7 +19,7 @@ object Gradient:
   private type Lang = AggregateFoundation { type DeviceId = Int } & FieldBasedSharedData & FieldCalculusSyntax &
     BranchingSyntax & ExchangeSyntax & DistanceSensor[Double] & AlchemistEnvironmentVariables
 
-  def gradientWithObstacle(using lang: Lang): Double =
+  def gradientWithObstacle(using Lang, Scope): Double =
     val isObstacle = sensor[Boolean]("obstacle")
     partition(isObstacle) { countNeighbors } { gradient }
 
@@ -31,7 +31,7 @@ object Gradient:
       mux(sensor[Boolean]("source"))(0.0):
         scopedExchange(prev)(n => returning(n.withoutSelf.min + 1.0) send prev).onlySelf
 
-    // this is just syntactic sugar over
+  // this is just syntactic sugar over
     // ```
     // given s: Scope = isObstacle
     //

@@ -35,4 +35,9 @@ trait AlignmentManager:
     finally
       val _ = stack.pop()
       trace.update(currentPath, invocationCount)
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  private var counter = 0
+  def currentCounter = counter
+  def advanceCounter = counter += 1
 end AlignmentManager

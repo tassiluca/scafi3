@@ -2,13 +2,18 @@ package it.unibo.scafi.language.xc.syntax
 
 object Domain:
 
-  opaque type Scope = Boolean
+  opaque type Scope = DomainScope
 
-  def where[T](cond: Boolean)(body: Scope ?=> T): T = body(using cond)
+  case class DomainScope(condition: Boolean, alignedDevices: Set[Int]) // todo: here Int for DeviceId
 
-  // essentially, a mux with a given Scope
-  def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T): T =
-    given s: Scope = cond
-    if s then th else el
+  def scope(cnd: Boolean, devices: Set[Int]): Scope = DomainScope(cnd, devices)
 
-  extension (scope: Scope) inline private[xc] def asBoolean: Boolean = scope
+//  def where[T](cond: Boolean)(body: Scope ?=> T): T = body(using cond)
+
+  def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T)(using oldScope: Scope): T =
+    val newScope = scope(cond && oldScope.condition, oldScope.alignedDevices)
+    val thRes = th(using newScope)
+    val elRes = el(using newScope)
+    if cond then thRes else elRes
+
+  extension (scope: Scope) inline private[xc] def raw: (Boolean, Set[Int]) = (scope.condition, scope.alignedDevices)

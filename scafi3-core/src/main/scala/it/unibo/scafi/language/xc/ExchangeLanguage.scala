@@ -23,7 +23,7 @@ trait ExchangeLanguage extends ExchangeSyntax, FieldCalculusSyntax:
   override def scopedExchange[Format, Value: CodableFromTo[Format]](initial: SharedData[Value])(
       f: SharedData[Value] => ReturnSending[SharedData[Value]],
   )(using scope: Domain.Scope): SharedData[Value] =
-    scopedXc(scope.asBoolean)(initial)(f.andThen(rs => (rs.returning, rs.sending)))
+    scopedXc(scope.raw.asInstanceOf[(Boolean, Set[DeviceId])])(initial)(f.andThen(rs => (rs.returning, rs.sending)))
 
   override def neighborValues[Format, Value: CodableFromTo[Format]](expr: Value): SharedData[Value] =
     exchange(expr)(nv => returning(nv) send expr)

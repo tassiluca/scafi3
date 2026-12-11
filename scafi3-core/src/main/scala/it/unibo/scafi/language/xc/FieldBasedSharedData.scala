@@ -62,7 +62,7 @@ trait FieldBasedSharedData:
      *   a filtered view of the [[SharedData]] data that only contains the values for aligned devices
      */
     def alignedValues: Map[DeviceId, Value] =
-      alignedDevices
+      devices//alignedDevices
         .map(id => id -> neighborValues.getOrElse(id, defaultValue))
         .toMap
 
@@ -82,10 +82,10 @@ trait FieldBasedSharedData:
      *   an Option containing the value for the given device id if aligned, None otherwise.
      */
     def get(id: DeviceId): Option[Value] =
-      if alignedDevices.exists(_ == id) then Some(alignedValues.getOrElse(id, defaultValue))
+      if /*alignedDevices.exists(_ == id)*/ devices.contains(id) then Some(/*alignedValues*/neighborValues.getOrElse(id, defaultValue))
       else None
 
-    override def iterator: Iterator[Value] = alignedDevices.iterator
+    override def iterator: Iterator[Value] = /*alignedDevices*/devices.iterator
       .map(id => neighborValues.getOrElse(id, defaultValue))
     override def toString: String = s"Field($defaultValue, $devices, $neighborValues)"
   end Field
@@ -103,7 +103,7 @@ trait FieldBasedSharedData:
         override def default: A = a.defaultValue
         override def values: Map[DeviceId, A] = a.neighborValues
         override def get(id: DeviceId): Option[A] = a.neighborValues.get(id)
-        private[xc] override def set(id: DeviceId, value: A): Field[A] =
+        /*private[xc]*/ override def set(id: DeviceId, value: A): Field[A] =
           given CanEqual[A, A] = CanEqual.derived
           if !a.devices.contains(id) then a
           else

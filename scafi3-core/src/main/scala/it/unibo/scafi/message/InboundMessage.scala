@@ -54,4 +54,14 @@ trait InboundMessage:
         .getOrElse(Map.empty)
       selfValueAtPath.fold(importedValuesAtPath)(importedValuesAtPath + _)
   end CachedPaths
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  def messagesAt[Format, Value: DecodableFrom[Format]](count: Int): Map[DeviceId, Value] =
+    val path = Path(InvocationCoordinate("", count))
+    importFromInboundMessages
+      .flatMap((deviceId, valueTree) => valueTree.get[Format](path).map(deviceId -> decode(_)))
+      .toMap
+
+  def selfMessageAt[Format, Value: DecodableFrom[Format]](count: Int): Option[Value] =
+    selfMessagesFromPreviousRound.get[Format](Path(InvocationCoordinate("", count))).map(decode)
 end InboundMessage
