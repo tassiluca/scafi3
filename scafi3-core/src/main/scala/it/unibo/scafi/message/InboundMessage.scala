@@ -56,12 +56,11 @@ trait InboundMessage:
   end CachedPaths
 
   //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  def messagesAt[Format, Value: DecodableFrom[Format]](count: Int): Map[DeviceId, Value] =
-    val path = Path(InvocationCoordinate("", count))
+  def messagesAt[Format, Value: DecodableFrom[Format]](path: Path): Map[DeviceId, Value] =
     importFromInboundMessages
       .flatMap((deviceId, valueTree) => valueTree.get[Format](path).map(deviceId -> decode(_)))
       .toMap
 
-  def selfMessageAt[Format, Value: DecodableFrom[Format]](count: Int): Option[Value] =
-    selfMessagesFromPreviousRound.get[Format](Path(InvocationCoordinate("", count))).map(decode)
+  def selfMessageAt[Format, Value: DecodableFrom[Format]](path: Path): Option[Value] =
+    selfMessagesFromPreviousRound.get[Format](path).map(decode)
 end InboundMessage

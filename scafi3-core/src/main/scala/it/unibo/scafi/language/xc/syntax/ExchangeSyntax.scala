@@ -43,6 +43,6 @@ trait ExchangeSyntax:
   ): SharedData[Value]
 
   def scopedExchange[Format, Value: CodableFromTo[Format]](initial: SharedData[Value])(
-      f: SharedData[Value] => ReturnSending[SharedData[Value]],
+      f: Domain.Scope ?=> SharedData[Value] => ReturnSending[SharedData[Value]],
   )(using Domain.Scope): SharedData[Value]
 end ExchangeSyntax

@@ -21,7 +21,7 @@ trait ExchangeLanguage extends ExchangeSyntax, FieldCalculusSyntax:
   ): SharedData[Value] = xc(initial)(f.andThen(rs => (rs.returning, rs.sending)))
 
   override def scopedExchange[Format, Value: CodableFromTo[Format]](initial: SharedData[Value])(
-      f: SharedData[Value] => ReturnSending[SharedData[Value]],
+      f: Domain.Scope ?=> SharedData[Value] => ReturnSending[SharedData[Value]],
   )(using scope: Domain.Scope): SharedData[Value] =
     scopedXc(scope.raw)(initial)(f.andThen(rs => (rs.returning, rs.sending)))
 

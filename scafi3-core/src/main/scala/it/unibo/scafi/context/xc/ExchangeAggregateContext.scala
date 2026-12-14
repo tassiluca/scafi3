@@ -2,9 +2,18 @@ package it.unibo.scafi.context.xc
 
 import it.unibo.scafi.context.AggregateContext
 import it.unibo.scafi.context.common.BranchingContext
-import it.unibo.scafi.language.xc.{ExchangeLanguage, FieldBasedSharedData}
+import it.unibo.scafi.language.xc.{ ExchangeLanguage, FieldBasedSharedData }
 import it.unibo.scafi.language.xc.calculus.ExchangeCalculus
-import it.unibo.scafi.message.{CodableFromTo, Codables, Import, InboundMessage, OutboundMessage, ValueTree}
+import it.unibo.scafi.language.xc.syntax.Domain.DomainScope
+import it.unibo.scafi.message.{
+  CodableFromTo,
+  Import,
+  InboundMessage,
+  InvocationCoordinate,
+  OutboundMessage,
+  Path,
+  ValueTree,
+}
 import it.unibo.scafi.runtime.network.NetworkManager
 import it.unibo.scafi.utils.AlignmentManager
 
@@ -35,23 +44,18 @@ trait ExchangeAggregateContext[ID](
       writeValue(send.default, send.alignedValues)
       ret
 
-  override protected def scopedXc[Format, Value: CodableFromTo[Format]](scope: List[Boolean])(
+  override protected def scopedXc[Format, Value: CodableFromTo[Format]](scope: DomainScope)(
       init: SharedData[Value],
-  )(f: SharedData[Value] => (SharedData[Value], SharedData[Value])): SharedData[Value] =
-    val conditionSlot = nextCounter
-    writeValueAt(conditionSlot)(scope)(using Codables.forInMemoryCommunications)
-    val neighborConditions = messagesAt[List[Boolean], List[Boolean]](conditionSlot)(using Codables.forInMemoryCommunications)
-    val valueSlot = nextCounter
-    val neighborValues = messagesAt[Format, Value](valueSlot).filter: (deviceId, _) =>
-      neighborConditions.get(deviceId).contains(scope)
-    val selfValue =
-      if selfMessageAt[List[Boolean], List[Boolean]](conditionSlot)(using Codables.forInMemoryCommunications).contains(scope)
-      then selfMessageAt(valueSlot).map(localId -> _)
-      else None
-    val alignedMessages = neighborValues ++ selfValue
+  )(f: DomainScope ?=> SharedData[Value] => (SharedData[Value], SharedData[Value])): SharedData[Value] =
+    scope.advanceInvocationCount()
+    val path = Path(InvocationCoordinate(scope.path.mkString("/"), scope.invocationCount))
+    val neighborValues = messagesAt[Format, Value](path)
+    val selfValue = selfMessageAt(path)
+    val alignedMessages = neighborValues ++ selfValue.map(v => localId -> v).orElse(Option.empty)
     val field = Field(init(localId), alignedMessages.keySet + localId, alignedMessages)
-    val (ret, send) = f(field)
-    writeValueAt(valueSlot)(send.default, send.alignedValues)
+    val nestedScope = DomainScope(scope.path.appended("xc"), 0)
+    val (ret, send) = f(using nestedScope)(field)
+    writeValueAt(path)(send.default, send.alignedValues)
     ret
 
   override def align[T](token: String)(body: () => T): T = alignmentScope(token)(body)

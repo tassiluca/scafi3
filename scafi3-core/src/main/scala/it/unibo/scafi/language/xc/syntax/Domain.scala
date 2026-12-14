@@ -4,18 +4,20 @@ object Domain:
 
   opaque type Scope = DomainScope
 
-  case class DomainScope(condition: List[Boolean])
+  case class DomainScope(var path: Seq[String], var invocationCount: Int):
+    def advanceInvocationCount(): Unit = invocationCount += 1
+    def updated(cnd: Boolean): DomainScope = DomainScope(this.path.appended(cnd.toString), this.invocationCount)
 
-  def scope(condition: Boolean): Scope = DomainScope(condition :: Nil)
-  def scope(conditions: List[Boolean]): Scope = DomainScope(conditions)
+  def groundScope: Scope = DomainScope(Seq.empty, 0)
 
-  // this should not exist, but added just for explaining...
-  extension (s: Scope) def +(cnd: Boolean): Scope = DomainScope(s.condition.appended(cnd))
+  def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T)(using scope: Scope): T =
+    val newScope = scope.updated(cond)
+    // val thRes = th(using newScope)
+    // val elRes = el(using newScope)
+    if cond then th(using newScope) else el(using newScope)
 
-  def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T)(using oldScope: Scope): T =
-    val newScope = scope(oldScope.condition.appended(cond))
-    val thRes = th(using newScope)
-    val elRes = el(using newScope)
-    if cond then thRes else elRes
+  extension (scope: Scope) inline private[xc] def raw: DomainScope = scope
 
-  extension (scope: Scope) inline private[xc] def raw: List[Boolean] = scope.condition
+  // just to showcase syntactic sugar
+  extension (scope: Scope) def updated(cnd: Boolean): Scope = scope.updated(cnd)
+end Domain

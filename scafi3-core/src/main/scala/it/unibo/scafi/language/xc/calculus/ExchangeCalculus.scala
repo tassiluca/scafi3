@@ -2,6 +2,7 @@ package it.unibo.scafi.language.xc.calculus
 
 import it.unibo.scafi.language.AggregateFoundation
 import it.unibo.scafi.language.xc.NeighborValuesOps
+import it.unibo.scafi.language.xc.syntax.Domain.DomainScope
 import it.unibo.scafi.message.CodableFromTo
 
 /**
@@ -45,9 +46,9 @@ trait ExchangeCalculus extends AggregateFoundation:
       f: SharedData[Value] => (SharedData[Value], SharedData[Value]),
   ): SharedData[Value]
 
-  protected def scopedXc[Format, Value: CodableFromTo[Format]](scope: List[Boolean])(
-      init: SharedData[Value]
+  protected def scopedXc[Format, Value: CodableFromTo[Format]](scope: DomainScope)(
+      init: SharedData[Value],
   )(
-      f: SharedData[Value] => (SharedData[Value], SharedData[Value]),
+      f: DomainScope ?=> SharedData[Value] => (SharedData[Value], SharedData[Value]),
   ): SharedData[Value]
 end ExchangeCalculus

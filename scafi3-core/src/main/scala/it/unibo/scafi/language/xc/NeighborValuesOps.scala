@@ -43,6 +43,7 @@ trait NeighborValuesOps[SharedData[_], DeviceId]:
      */
     def values: Map[DeviceId, A]
 
-    /*private[xc]*/ def set(id: DeviceId, value: A): SharedData[A]
+    /*private[xc]*/ // TODO: remove just for experimenting
+    def set(id: DeviceId, value: A): SharedData[A]
   end extension
 end NeighborValuesOps

@@ -28,7 +28,7 @@ object ScopedBuildingBlocks:
 
   def round(using Lang, Scope): Int = scopedEvolve(0)(_ + 1)
 
-  def scopedEvolve[V](initial: V)(evolution: V => V)(using Lang, Scope) : V =
+  def scopedEvolve[V](initial: V)(evolution: V => V)(using Lang, Scope): V =
     scopedExchange(None)(nones =>
       val previousValue = nones(localId).getOrElse(initial)
       nones.set(localId, Some(evolution(previousValue))),

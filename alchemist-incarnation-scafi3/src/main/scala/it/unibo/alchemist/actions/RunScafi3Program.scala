@@ -61,10 +61,11 @@ class RunScafi3Program[T, Position <: AlchemistPosition[Position]](
 
   val localDevice: Scafi3Device[T, Position] = node.asProperty(classOf[Scafi3Device[T, Position]])
 
-  private val scafiProgram: ScafiEngine[Int, AlchemistExchangeContext[T, Position], Scafi3Device[T, Position], T] = ScafiEngine(
-    localDevice,
-    (net, state) => AlchemistExchangeContext[T, Position](node, environment, net.receive, state),
-  )(runProgram)
+  private val scafiProgram: ScafiEngine[Int, AlchemistExchangeContext[T, Position], Scafi3Device[T, Position], T] =
+    ScafiEngine(
+      localDevice,
+      (net, state) => AlchemistExchangeContext[T, Position](node, environment, net.receive, state),
+    )(runProgram)
 
   declareDependencyTo(programIdentifier)
 
@@ -81,6 +82,6 @@ class RunScafi3Program[T, Position <: AlchemistPosition[Position]](
   private def runProgram(using context: AggregateContext { type DeviceId = Int }): T =
     method.getParameterCount match
       case 1 => method.invoke(module, context).asInstanceOf[T]
-      case _ => method.invoke(module, context, Domain.scope(true)).asInstanceOf[T]
+      case _ => method.invoke(module, context, Domain.groundScope).asInstanceOf[T]
 
 end RunScafi3Program
