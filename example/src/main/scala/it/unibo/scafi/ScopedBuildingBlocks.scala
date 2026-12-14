@@ -1,4 +1,4 @@
-package it.unibo.scafi.alignment
+package it.unibo.scafi
 
 import it.unibo.alchemist.boundary.LoadAlchemist
 import it.unibo.scafi.alchemist.device.sensors.AlchemistEnvironmentVariables
@@ -8,8 +8,7 @@ import it.unibo.scafi.language.fc.syntax.FieldCalculusSyntax
 import it.unibo.scafi.language.xc.FieldBasedSharedData
 import it.unibo.scafi.language.xc.syntax.Domain.Scope
 import it.unibo.scafi.language.xc.syntax.ExchangeSyntax
-import it.unibo.scafi.libraries.All.*
-import it.unibo.scafi.libraries.All.given
+import it.unibo.scafi.libraries.All.{ *, given }
 import it.unibo.scafi.message.Codables
 import it.unibo.scafi.message.Codables.forInMemoryCommunications
 import it.unibo.scafi.sensors.DistanceSensor
