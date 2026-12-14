@@ -46,7 +46,7 @@ trait ExchangeCalculus extends AggregateFoundation:
   ): SharedData[Value]
 
   protected def scopedXc[Format, Value: CodableFromTo[Format]](scope: List[Boolean])(
-      init: SharedData[Value]
+      init: SharedData[Value],
   )(
       f: SharedData[Value] => (SharedData[Value], SharedData[Value]),
   ): SharedData[Value]

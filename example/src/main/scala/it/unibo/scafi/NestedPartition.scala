@@ -1,6 +1,6 @@
-package it.unibo.scafi.alignment
+package it.unibo.scafi
 
-import it.unibo.scafi.alignment.ScopedBuildingBlocks.{ runSimulation, scopedSeen, Lang }
+import it.unibo.scafi.ScopedBuildingBlocks.{ runSimulation, scopedSeen, Lang }
 import it.unibo.scafi.language.xc.syntax.Domain.{ partition, Scope }
 import it.unibo.scafi.libraries.All.*
 

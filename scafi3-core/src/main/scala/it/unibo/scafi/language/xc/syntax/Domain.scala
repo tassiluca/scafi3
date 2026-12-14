@@ -14,8 +14,8 @@ object Domain:
 
   def partition[T](cond: Boolean)(th: Scope ?=> T)(el: Scope ?=> T)(using oldScope: Scope): T =
     val newScope = scope(oldScope.condition.appended(cond))
-    val thRes = th(using newScope)
-    val elRes = el(using newScope)
-    if cond then thRes else elRes
+    // val thRes = th(using newScope)
+    // val elRes = el(using newScope)
+    if cond then th(using newScope) else el(using newScope)
 
   extension (scope: Scope) inline private[xc] def raw: List[Boolean] = scope.condition

@@ -1,7 +1,8 @@
 package it.unibo.scafi
 
-import it.unibo.scafi.alignment.ScopedBuildingBlocks.{ Lang, round, runSimulation, scopedEvolve }
-import it.unibo.scafi.language.xc.syntax.Domain.{ Scope, partition }
+import it.unibo.scafi.language.xc.syntax.Domain.{ partition, Scope }
+
+import ScopedBuildingBlocks.{ Lang, round, runSimulation, scopedEvolve }
 
 /*
  * Expected: 1, 2, 3, 4, 5, ..., 50, 1001, 1002, ...

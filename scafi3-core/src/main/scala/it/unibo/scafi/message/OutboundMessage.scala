@@ -29,7 +29,7 @@ trait OutboundMessage:
 
   protected def writeValueAt[Format, Value: EncodableTo[Format]](counter: Int)(
       default: Value,
-      overrides: Map[DeviceId, Value] = Map.empty,
+      overrides: Map[DeviceId, Value],
   ): Unit =
     val path = Path(InvocationCoordinate("", counter))
     registeredSelfMessages.update(path, encode(overrides.getOrElse(localId, default)))
