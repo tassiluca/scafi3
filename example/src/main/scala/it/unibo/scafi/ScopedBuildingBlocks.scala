@@ -37,7 +37,7 @@ object ScopedBuildingBlocks:
     scopedExchange(expr)(nv => returning(nv) send expr)
 
   def runSimulation(yml: String): Unit =
-    val simulationFile = getClass.getResource(s"/it/unibo/scafi/alignment/$yml")
+    val simulationFile = getClass.getResource(s"/it/unibo/scafi/$yml")
     val loader = LoadAlchemist.from(simulationFile)
     val simulation = loader.getDefault[Any, Nothing]()
     simulation.run()

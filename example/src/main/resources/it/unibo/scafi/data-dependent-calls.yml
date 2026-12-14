@@ -6,7 +6,7 @@ network-model:
 
 _pool: &program
   - time-distribution: 1
-    program: it.unibo.scafi.alignment.FieldFolding.fieldFolding
+    program: it.unibo.scafi.DataDependentCalls.dataDependentCalls
 
 monitors:
   - type: SwingGUI
