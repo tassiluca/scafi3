@@ -85,9 +85,8 @@ trait FieldBasedSharedData:
       if alignedDevices.exists(_ == id) then Some(alignedValues.getOrElse(id, defaultValue))
       else None
 
-    override def iterator: Iterator[Value] = alignedDevices
+    override def iterator: Iterator[Value] = alignedDevices.iterator
       .map(id => neighborValues.getOrElse(id, defaultValue))
-      .iterator
     override def toString: String = s"Field($defaultValue, $devices, $neighborValues)"
   end Field
 
@@ -117,6 +116,7 @@ trait FieldBasedSharedData:
   override given sharedDataApplicative: Applicative[Field] = new Applicative[Field]:
     override def pure[A](x: A): Field[A] = Field(x)
     override def ap[A, B](ff: Field[A => B])(fa: Field[A]): Field[B] =
+      given CanEqual[B, B] = CanEqual.derived
       val default = ff.defaultValue(fa.defaultValue)
       val allDevices = ff.devices ++ fa.devices
       val overrides = allDevices
@@ -125,6 +125,7 @@ trait FieldBasedSharedData:
           val value = fa(id)
           val result = transform(value)
           id -> result
+        .filter((_, v) => v != default)
         .toMap
       Field(default, allDevices, overrides)
 

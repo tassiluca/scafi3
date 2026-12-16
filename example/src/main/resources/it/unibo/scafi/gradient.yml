@@ -1,17 +1,41 @@
 incarnation: scafi3
 
+variables:
+  # Side of the square grid (number of devices per row/column)
+  size: &size
+    formula: 20
+  # Distance between two adjacent devices
+  spacing: &spacing
+    formula: 3
+  # Communication range: reaches the 8 surrounding devices (diagonals included), nothing further
+  range: &range
+    formula: spacing * 1.5
+  halfSpacing: &halfSpacing
+    formula: spacing / 2
+  minusHalfSpacing: &minusHalfSpacing
+    formula: -spacing / 2
+  # Grid bounds (end is exclusive, so stop half a step after the last device)
+  gridEnd: &gridEnd
+    formula: (size - 0.5) * spacing
+  # Vertical wall of obstacles in the middle column...
+  wallX: &wallX
+    formula: (Math.floor(size / 2) - 0.5) * spacing
+  # ...covering the bottom 3/4 of the grid, so the gradient has to flow around it
+  wallHeight: &wallHeight
+    formula: size * 0.75 * spacing
+
 network-model:
   type: ConnectWithinDistance
-  parameters: [ 5 ]
+  parameters: [ *range ]
 
 _pool: &program
   - time-distribution: 1
-    program: it.unibo.scafi.Gradient.gradient
+    program: it.unibo.scafi.BranchingTests.gradientWithObstacles
 
 monitors:
   - type: SwingGUI
     parameters:
-      graphics: effects/Gradient.json
+      graphics: example/effects/Gradient.json
 
 launcher:
   parameters:
@@ -19,17 +43,24 @@ launcher:
     autoStart: false
 
 deployments:
-  - type: Point
-    parameters: [ -1, -1 ]
-    programs:
-      - *program
-    contents:
-      - molecule: source
-        concentration: true
   - type: Grid
-    parameters: [ 0, 0, 3, 3, 1, 1 ]
+    parameters: [ 0, 0, *gridEnd, *gridEnd, *spacing, *spacing ]
     programs:
       - *program
     contents:
       - molecule: source
         concentration: false
+      - molecule: obstacle
+        concentration: false
+      # Bottom-left corner device is the gradient source
+      - in:
+          type: Rectangle
+          parameters: [ *minusHalfSpacing, *minusHalfSpacing, *spacing, *spacing ]
+        molecule: source
+        concentration: true
+      # One-device-wide wall of obstacles
+      - in:
+          type: Rectangle
+          parameters: [ *wallX, *minusHalfSpacing, *spacing, *wallHeight ]
+        molecule: obstacle
+        concentration: true
