@@ -10,7 +10,7 @@ import it.unibo.scafi.language.xc.FieldBasedSharedData
 import it.unibo.scafi.language.xc.syntax.{ ExchangeSyntax, ReturnSending }
 import it.unibo.scafi.libraries.All.*
 import it.unibo.scafi.message.Codables.given
-import BranchingTests.{ partition, nfold }
+import BranchingTests.{ nfold, partition }
 
 object NestedBranchingTests:
   private type Lang = AggregateFoundation { type DeviceId = Int } & FieldBasedSharedData & FieldCalculusSyntax &
@@ -32,7 +32,7 @@ object NestedBranchingTests:
 
   def withBranches(using lang: Lang): Double =
     given lang.SharedData[List[Boolean]] = List(true)
-    branch(regionA)(branch(regionB)(neighborsCount )(neighborsCount))(neighborsCount)
+    branch(regionA)(branch(regionB)(neighborsCount)(neighborsCount))(neighborsCount)
 
   def withoutBranch(using Lang): Double =
     partition(regionA)(partition(regionB)(neighborsCount)(neighborsCount))(neighborsCount)

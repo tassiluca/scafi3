@@ -18,12 +18,16 @@ variables:
   # Lower-left corner of the top-right device cell
   lastCell: &lastCell
     formula: (size - 1.5) * spacing
+  # Lower edge of the cell of the middle row (where source and target are placed)
+  midRow: &midRow
+    formula: (Math.floor(size / 2) - 0.5) * spacing
   # Vertical wall of obstacles in the middle column...
   wallX: &wallX
     formula: (Math.floor(size / 2) - 0.5) * spacing
-  # ...covering the bottom 3/4 of the grid, so the channel has to bend around it
+  # ...covering all rows but the top one: the detour goes through the gap with (almost) purely diagonal legs, so the
+  # shortest paths are (almost) unique and the channel is thin
   wallHeight: &wallHeight
-    formula: size * 0.75 * spacing
+    formula: (size - 1) * spacing
 
 network-model:
   type: ConnectWithinDistance
@@ -55,16 +59,16 @@ deployments:
         concentration: false
       - molecule: obstacle
         concentration: false
-      # Bottom-left corner device is the channel source
+      # Middle-left device is the channel source
       - in:
           type: Rectangle
-          parameters: [ *minusHalfSpacing, *minusHalfSpacing, *spacing, *spacing ]
+          parameters: [ *minusHalfSpacing, *midRow, *spacing, *spacing ]
         molecule: source
         concentration: true
-      # Top-right corner device is the channel target
+      # Middle-right device is the channel target
       - in:
           type: Rectangle
-          parameters: [ *lastCell, *lastCell, *spacing, *spacing ]
+          parameters: [ *lastCell, *midRow, *spacing, *spacing ]
         molecule: target
         concentration: true
       # One-device-wide wall of obstacles

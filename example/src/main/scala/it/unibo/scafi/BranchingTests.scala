@@ -25,7 +25,7 @@ object BranchingTests:
 
   def gradientWithObstacles(using Lang): Double = partition(isObstacle)(neighborsCount)(gradient)
 
-  def channelWithObstacles(using Lang) = partition(isObstacle)(-1)(channel)
+  def channelWithObstacles(using l: Lang) = partition(isObstacle)(-1)(channel) // channel(using l, List()) //
 
   def channel(using l: Lang, m: l.SharedData[List[Boolean]]): Boolean =
     distanceTo(isTarget) + distanceTo(isSource) <= distanceBetween(isSource, isTarget) + 1
@@ -68,7 +68,7 @@ object BranchingTests:
       mask: lang.SharedData[List[Boolean]] = Nil,
   )(condition: Boolean)(th: lang.SharedData[List[Boolean]] ?=> T)(el: lang.SharedData[List[Boolean]] ?=> T): T =
     val nCond = mask.map2(neighborValues(condition)):
-      case (lb, b) => lb.appended(b)
+      case (lb, b) => lb :+ b
     val thRes = th(using nCond)
     val elRes = el(using nCond)
     if condition then thRes else elRes
