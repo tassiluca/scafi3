@@ -1,0 +1,112 @@
+incarnation: scafi3
+
+# Program: branch(regionA)(branch(regionB)(-1)(count))(count)
+#
+# Layout (20x20 grid, y grows upwards):
+#
+#   +-----------------+-----------------+
+#   |     !A &  B     |     A &  B      |  <- top quarter: regionB
+#   |     (count)     |      (-1)       |
+#   +-----------------+-----------------+
+#   |                 |                 |
+#   |     !A & !B     |     A & !B      |
+#   |     (count)     |     (count)     |
+#   +-----------------+-----------------+
+#                       ^ right half: regionA
+#
+# Without branches, a single `count` call site is shared by both branches and masked with `A && !B` only:
+#   - A & !B devices (mask true) count only A & !B neighbours: correct;
+#   - !A and A & B devices share the `false` partition, so !A devices bordering A & B over-count: wrong (red).
+#
+# GUI legend:
+#   - background: the zone, i.e. the branch taken (green: !A, cyan: const, purple: A & !B), visible from the start;
+#   - grey dots: the neighbour count computed without branches;
+#   - red squares: the value without branches differs from the one with branches.
+
+variables:
+  size: &size
+    formula: 20
+  spacing: &spacing
+    formula: 3
+  # Reaches the 8 surrounding devices (diagonals included)
+  range: &range
+    formula: spacing * 1.5
+  minusHalfSpacing: &minusHalfSpacing
+    formula: -spacing / 2
+  gridEnd: &gridEnd
+    formula: (size - 0.5) * spacing
+  # Right half of the grid
+  regionAStart: &regionAStart
+    formula: (Math.floor(size / 2) - 0.5) * spacing
+  regionAWidth: &regionAWidth
+    formula: size * spacing
+  # Top quarter of the grid
+  regionBStart: &regionBStart
+    formula: (size * 0.75 - 0.5) * spacing
+  regionBHeight: &regionBHeight
+    formula: size * spacing
+  # Source: right-most device just below regionB
+  sourceX: &sourceX
+    formula: (size - 1.5) * spacing
+  sourceY: &sourceY
+    formula: (size * 0.75 - 1.5) * spacing
+
+network-model:
+  type: ConnectWithinDistance
+  parameters: [ *range ]
+
+_pool: &program
+  - time-distribution: 1
+    program: it.unibo.scafi.NestedBranchingTests.nestedBranches
+
+monitors:
+  - type: SwingGUI
+    parameters:
+      graphics: example/effects/NestedBranches.json
+
+launcher:
+  parameters:
+    batch: []
+    autoStart: false
+
+deployments:
+  - type: Grid
+    parameters: [ 0, 0, *gridEnd, *gridEnd, *spacing, *spacing ]
+    programs:
+      - *program
+    contents:
+      - molecule: source
+        concentration: false
+      - molecule: regionA
+        concentration: false
+      - molecule: regionB
+        concentration: false
+      - in:
+          type: Rectangle
+          parameters: [ *regionAStart, *minusHalfSpacing, *regionAWidth, *regionAWidth ]
+        molecule: regionA
+        concentration: true
+      - in:
+          type: Rectangle
+          parameters: [ *minusHalfSpacing, *regionBStart, *regionAWidth, *regionBHeight ]
+        molecule: regionB
+        concentration: true
+      # Zones, used only for visualization: 1 = !A (xc2), 2 = A & B (const), 3 = A & !B (xc1)
+      - molecule: zone
+        concentration: 1
+      - in:
+          type: Rectangle
+          parameters: [ *regionAStart, *minusHalfSpacing, *regionAWidth, *regionAWidth ]
+        molecule: zone
+        concentration: 3
+      - in:
+          type: Rectangle
+          parameters: [ *regionAStart, *regionBStart, *regionAWidth, *regionBHeight ]
+        molecule: zone
+        concentration: 2
+      # S: inside A && !B
+      - in:
+          type: Rectangle
+          parameters: [ *sourceX, *sourceY, *spacing, *spacing ]
+        molecule: source
+        concentration: true
